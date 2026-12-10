@@ -1,44 +1,66 @@
+<?php
+session_start();
+// Tạo danh sách sản phẩm nếu chưa có
+if (!isset($_SESSION['products'])) {
+    $_SESSION['products'] = [];
+}
+// Lấy danh sách sản phẩm
+$products = $_SESSION['products'];
+// Kiểm tra có đang sửa sản phẩm không
+$editIndex = $_GET['edit'] ?? -1;
+// Lấy thông tin sản phẩm cần sửa
+$name = "";
+$price = "";
+if ($editIndex != -1 && isset($products[$editIndex])) {
+    $name = $products[$editIndex]['name'];
+    $price = $products[$editIndex]['price'];
+}
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Quản lý sản phẩm</title>
 </head>
 <body>
-    
-<body>
-    <h1>Thêm sản phẩm mới</h1>
 
-    <form action="process.php" method="post">
-        <label for="productName">Tên sản phẩm:</label>
-        <input type="text" id="productName" name="productName" required>
+    <h1>Quản lý sản phẩm</h1>
 
-        <label for="productPrice">Giá sản phẩm:</label>
-        <input type="number" id="productPrice" name="productPrice" required>
+    <!-- Form thêm hoặc sửa -->
+    <form action="process.php" method="POST">
+        <input type="hidden" name="index" value="<?= $editIndex ?>">
+        <label>Tên sản phẩm:</label>
+        <input type="text" name="name" value="<?= htmlspecialchars($name) ?>" required>
+        <br><br>
 
-        <button type="submit">Thêm sản phẩm</button>
+        <label>Giá sản phẩm:</label>
+        <input type="number" name="price" value="<?= htmlspecialchars((string)$price) ?>" required>
+        <br><br>
+
+        <button type="submit" name="action"
+                value="<?= $editIndex == -1 ? 'add' : 'update' ?>">
+            <?= $editIndex == -1 ? 'Thêm sản phẩm' : 'Cập nhật' ?>
+        </button>
+
+        <?php if ($editIndex != -1): ?>
+            <a href="index.php">Hủy sửa</a>
+        <?php endif; ?>
+
     </form>
 
-    <div id="productList">
-        <h2>Danh sách sản phẩm</h2>
-        <ul>
-            <?php
-                // Bắt đầu phiên làm việc
-                session_start();
+    <h2>Danh sách sản phẩm</h2>
+    <?php foreach ($products as $index => $product): ?>
+        <p>
+            <?= htmlspecialchars($product['name']) ?> -
+            <?= htmlspecialchars((string)$product['price']) ?> VNĐ
+            <a href="index.php?edit=<?= $index ?>">Sửa</a>
+            <a href="process.php?action=delete&index=<?= $index ?>"
+               onclick="return confirm('Bạn có muốn xóa không?')">
+                Xóa
+            </a>
+        </p>
 
-                // Kiểm tra nếu phiên đã có sản phẩm
-                if (isset($_SESSION['products'])) {
-                    foreach ($_SESSION['products'] as $product) {
-                        echo "<li>{$product['name']} - {$product['price']} VNĐ</li>";
-                    }
-                } else {
-                    echo "<li>Chưa có sản phẩm nào.</li>";
-                }
-            ?>
-        </ul>
-    </div>
-</body>
+    <?php endforeach; ?>
 
 </body>
 </html>

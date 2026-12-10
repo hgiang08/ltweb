@@ -1,27 +1,46 @@
-
 <?php
-session_start(); // Bắt đầu session
+session_start();
+// Lấy danh sách sản phẩm
+$products = $_SESSION['products'] ?? [];
+// Lấy hành động người dùng chọn
+$action = $_REQUEST['action'] ?? '';
+// Lấy vị trí sản phẩm
+$index = $_REQUEST['index'] ?? -1;
+// THÊM SẢN PHẨM
+if ($action == 'add') {
 
-// Kiểm tra nếu có thông tin sản phẩm được gửi từ form
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $name = $_POST['name'];
+    $price = $_POST['price'];
 
-    // Lấy thông tin từ form
-    $productName = $_POST['productName'];
-    $productPrice = $_POST['productPrice'];
-
-    // Thêm sản phẩm vào mảng trong session
-    if (!isset($_SESSION['products'])) {
-        $_SESSION['products'] = []; // Khởi tạo mảng nếu chưa tồn tại
-    }
-
-    // Thêm sản phẩm mới vào mảng
-    array_push($_SESSION['products'], [
-        'name' => $productName,
-        'price' => $productPrice
-    ]);
-
-    // Chuyển hướng trở lại trang chính
-    header("Location: index.php");
-    exit;
+    $products[] = [
+        'name' => $name,
+        'price' => $price
+    ];
 }
+// SỬA SẢN PHẨM
+if ($action == 'update') {
+
+    $name = $_POST['name'];
+    $price = $_POST['price'];
+
+    if (isset($products[$index])) {
+        $products[$index] = [
+            'name' => $name,
+            'price' => $price
+        ];
+    }
+}
+// XÓA SẢN PHẨM
+if ($action == 'delete') {
+
+    if (isset($products[$index])) {
+        unset($products[$index]);
+    }
+}
+// Lưu lại danh sách sản phẩm
+$_SESSION['products'] = $products;
+
+// Quay về trang chính
+header("Location: index.php");
+exit;
 ?>
